@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neo4j知识图谱系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/antd@5.11.7/dist/reset.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.1)" d="M0,192L48,181.3C96,171,192,149,288,160C384,171,480,213,576,213.3C672,213,768,171,864,160C960,149,1056,171,1152,181.3C1248,192,1344,192,1392,192L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+            z-index: 0;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+        
+        .menu {
+            display: flex;
+            justify-content: center;
+            background-color: #f8f9fa;
+            padding: 15px 0;
+            border-bottom: 1px solid #e8e8e8;
+            flex-wrap: wrap;
+        }
+        
+        .menu button {
+            margin: 0 8px 8px 0;
+            padding: 12px 24px;
+            border: 1px solid #d9d9d9;
+            background-color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .menu button:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(24, 144, 255, 0.2);
+        }
+        
+        .menu button.active {
+            background-color: #1890ff;
+            color: white;
+            border-color: #1890ff;
+            box-shadow: 0 4px 12px rgba(24, 144, 255, 0.3);
+        }
+        
+        .menu button.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #fff, transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) scaleX(0.5); }
+            50% { transform: translateX(100%) scaleX(0.5); }
+            100% { transform: translateX(100%) scaleX(0.5); }
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 22px;
+            font-weight: 600;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e8f4ff;
+            position: relative;
+        }
+        
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, #1890ff, transparent);
+        }
+        
+        h3 {
+            color: #666;
+            margin: 25px 0 18px 0;
+            font-size: 16px;
+            font-weight: 500;
+            position: relative;
+            padding-left: 12px;
+        }
+        
+        h3::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 4px;
+            height: 12px;
+            background: #1890ff;
+            border-radius: 2px;
+        }
+        
+        .form-group {
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #d9d9d9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background-color: #fafafa;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 3px rgba(24, 144, 255, 0.1);
+            background-color: white;
+        }
+        
+        .form-group textarea {
+            height: 140px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        .form-group input:focus + label,
+        .form-group textarea:focus + label {
+            color: #1890ff;
+            transform: translateY(-2px);
+        }
+        
+        .button-group {
+            margin: 30px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .button-group button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            min-width: 120px;
+        }
+        
+        .button-primary {
+            background-color: #1890ff;
+            color: white;
+        }
+        
+        .button-primary:hover {
+            background-color: #40a9ff;
+            box-shadow: 0 6px 16px rgba(24, 144, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .button-primary::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%, -50%);
+            transform-origin: 50% 50%;
+        }
+        
+        .button-primary:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+        
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(20, 20);
+                opacity: 0;
+            }
+        }
+        
+        .button-danger {
+            background-color: #ff4d4f;
+            color: white;
+        }
+        
+        .button-danger:hover {
+            background-color: #ff7875;
+            box-shadow: 0 6px 16px rgba(255, 77, 79, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 24px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e8e8e8;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .result:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transform: translateY(-2px);
+        }
+        
+        .result h3 {
+            margin-top: 0;
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        pre {
+            white-space: pre-wrap;
+            background-color: #f0f0f0;
+            padding: 18px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            max-height: 300px;
+            overflow-y: auto;
+            border-left: 4px solid #1890ff;
+        }
+        
+        #graph-container {
+            width: 100%;
+            height: 600px;
+            border: 1px solid #e8e8e8;
+            margin-top: 24px;
+            border-radius: 8px;
+            background-color: #fafafa;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #graph-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(24, 144, 255, 0.03) 25%, transparent 25%),
+                      linear-gradient(-45deg, rgba(24, 144, 255, 0.03) 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, rgba(24, 144, 255, 0.03) 75%),
+                      linear-gradient(-45deg, transparent 75%, rgba(24, 144, 255, 0.03) 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            z-index: 0;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(24, 144, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #1890ff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .message {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 14px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .message-success {
+            background-color: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #52c41a;
+        }
+        
+        .message-error {
+            background-color: #fff2f0;
+            border: 1px solid #ffccc7;
+            color: #ff4d4f;
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 24px;
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+        
+        /* 动画效果 */
+        .tab-content {
+            animation: fadeInUp 0.4s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+                align-items: flex-start;
+            }
+            
+            .container {
+                margin: 10px 0;
+                border-radius: 12px;
+            }
+            
+            .header {
+                padding: 30px;
+            }
+            
+            h1 {
+                font-size: 26px;
+            }
+            
+            .menu {
+                padding: 10px;
+            }
+            
+            .menu button {
+                margin: 5px;
+                padding: 10px 18px;
+                font-size: 13px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .form-group {
+                margin: 15px 0;
+            }
+            
+            .form-group input,
+            .form-group textarea {
+                padding: 12px 14px;
+            }
+            
+            .button-group button {
+                padding: 12px 24px;
+                font-size: 13px;
+            }
+            
+            #graph-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>Neo4j知识图谱系统</h1>
+                <div class="subtitle">可视化管理与操作知识图谱</div>
+            </div>
+        </div>
+        
+        <div class="menu">
+            <button class="active" onclick="showTab('nodes', event)">节点操作</button>
+            <button onclick="showTab('relationships', event)">关系操作</button>
+            <button onclick="showTab('batch', event)">批量操作</button>
+            <button onclick="showTab('visualization', event)">图谱可视化</button>
+            <button onclick="showTab('feedback', event)">反馈管理</button>
+        </div>
+        
+        <div class="content">
+            <!-- 节点操作 -->
+            <div id="nodes" class="tab-content">
+                <h2>节点操作</h2>
+                
+                <div class="card">
+                    <h3>添加节点</h3>
+                    <div class="form-group">
+                        <label>节点标签:</label>
+                        <input type="text" id="node-label" placeholder="例如：Person">
+                    </div>
+                    <div class="form-group">
+                        <label>节点属性:</label>
+                        <div id="node-properties-container">
+                            <div class="property-row" style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                <input type="text" class="property-key" placeholder="属性名" style="flex: 1;">
+                                <input type="text" class="property-value" placeholder="属性值" style="flex: 1;">
+                                <select class="property-type" style="flex: 1;">
+                                    <option value="string">字符串</option>
+                                    <option value="number">数字</option>
+                                    <option value="boolean">布尔值</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="button" onclick="addPropertyRow()" style="margin-top: 10px; padding: 8px 16px; background-color: #f0f0f0; border: 1px solid #d9d9d9; border-radius: 4px; cursor: pointer;">添加属性</button>
+                    </div>
+                    <div class="button-group">
+                        <button class="button-primary" onclick="addNode()">添加节点</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>查询节点</h3>
+                    <div class="form-group">
+                        <label>节点标签:</label>
+                        <input type="text" id="search-label" placeholder="例如：Person">
+                    </div>
+                    <div class="form-group">
+                        <label>属性查询:</label>
+                        <div id="search-properties-container">
+                            <div class="search-property-row" style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                <input type="text" class="search-property-key" placeholder="属性名" style="flex: 1;">
+                                <input type="text" class="search-property-value" placeholder="属性值" style="flex: 1;">
+                                <select class="search-property-type" style="flex: 1;">
+                                    <option value="string">字符串</option>
+                                    <option value="number">数字</option>
+                                    <option value="boolean">布尔值</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="button" onclick="addSearchPropertyRow()" style="margin-top: 10px; padding: 8px 16px; background-color: #f0f0f0; border: 1px solid #d9d9d9; border-radius: 4px; cursor: pointer;">添加查询属性</button>
+                    </div>
+                    <div class="button-group">
+                        <button class="button-primary" onclick="findNodes()">查询节点</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>修改节点</h3>
+                    <div class="form-group">
+                        <label>节点标签:</label>
+                        <input type="text" id="update-label" placeholder="例如：Person">
+                    </div>
+                    <div class="form-group">
+                        <label>属性名:</label>
+                        <input type="text" id="update-property-name" placeholder="例如：id">
+                    </div>
+                    <div class="form-group">
+                        <label>属性值:</label>
+                        <input type="text" id="update-property-value" placeholder="例如：1">
+                    </div>
+                    <div class="form-group">
+                        <label>新属性:</label>
+                        <div id="update-properties-container">
+                            <div class="update-property-row" style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                <input type="text" class="update-property-key" placeholder="属性名" style="flex: 1;">
+                                <input type="text" class="update-property-value" placeholder="属性值" style="flex: 1;">
+                                <select class="update-property-type" style="flex: 1;">
+                                    <option value="string">字符串</option>
+                                    <option value="number">数字</option>
+                                    <option value="boolean">布尔值</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="button" onclick="addUpdatePropertyRow()" style="margin-top: 10px; padding: 8px 16px; background-color: #f0f0f0; border: 1px solid #d9d9d9; border-radius: 4px; cursor: pointer;">添加新属性</button>
+                    </div>
+                    <div class="button-group">
+                        <button class="button-primary" onclick="updateNode()">修改节点</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>删除节点</h3>
+                    <div class="form-group">
+                        <label>节点标签:</label>
+                        <input type="text" id="delete-label" placeholder="例如：Person">
+                    </div>
+                    <div class="form-group">
+                        <label>属性名:</label>
+                        <input type="text" id="delete-property-name" placeholder="例如：id">
+                    </div>
+                    <div class="form-group">
+                        <label>属性值:</label>
+                        <input type="text" id="delete-property-value" placeholder="例如：1">
+                    </div>
+                    <div class="form-group">
+                        <label>属性类型:</label>
+                        <select id="delete-property-type">
+                            <option value="string">字符串</option>
+                            <option value="number">数字</option>
+                            <option value="boolean">布尔值</option>
+                        </select>
+                    </div>
+                    <div class="button-group">
+                        <button class="button-danger" onclick="deleteNode()">删除节点</button>
+                    </div>
+                </div>
+                
+                <div class="result">
+                    <h3>结果:</h3>
+                    <pre id="node-result"></pre>
+                </div>
+            </div>
+            
+            <!-- 关系操作 -->
+            <div id="relationships" class="tab-content" style="display: none;">
+                <h2>关系操作</h2>
+                
+                <div class="card">
+                    <h3>添加关系</h3>
+                    <div class="form-group">
+                        <label>起始节点标签:</label>
+                        <input type="text" id="start-label" placeholder="例如：Person">
+                    </div>
+                    <div class="form-group">
+                        <label>起始节点属性名:</label>
+                        <input type="text" id="start-property" placeholder="例如：id">
+                    </div>
+                    <div class="form-group">
+                        <label>起始节点属性值:</label>
+                        <input type="text" id="start-value" placeholder="例如：1">
+                    </div>
+                    <div class="form-group">
+                        <label>关系类型:</label>
+                        <input type="text" id="rel-type" placeholder="例如：WORKS_FOR">
+                    </div>
+                    <div class="form-group">
+                        <label>目标节点标签:</label>
+                        <input type="text" id="end-label" placeholder="例如：Company">
+                    </div>
+                    <div class="form-group">
+                        <label>目标节点属性名:</label>
+                        <input type="text" id="end-property" placeholder="例如：id">
+                    </div>
+                    <div class="form-group">
+                        <label>目标节点属性值:</label>
+                        <input type="text" id="end-value" placeholder="例如：1">
+                    </div>
+                    <div class="form-group">
+                        <label>关系属性:</label>
+                        <div id="rel-properties-container">
+                            <div class="rel-property-row" style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                <input type="text" class="rel-property-key" placeholder="属性名" style="flex: 1;">
+                                <input type="text" class="rel-property-value" placeholder="属性值" style="flex: 1;">
+                                <select class="rel-property-type" style="flex: 1;">
+                                    <option value="string">字符串</option>
+                                    <option value="number">数字</option>
+                                    <option value="boolean">布尔值</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="button" onclick="addRelPropertyRow()" style="margin-top: 10px; padding: 8px 16px; background-color: #f0f0f0; border: 1px solid #d9d9d9; border-radius: 4px; cursor: pointer;">添加关系属性</button>
+                    </div>
+                    <div class="button-group">
+                        <button class="button-primary" onclick="addRelationship()">添加关系</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>查询关系</h3>
+                    <div class="form-group">
+                        <label>起始节点标签:</label>
+                        <input type="text" id="query-start-label" placeholder="例如：Person">
+                    </div>
+                    <div class="form-group">
+                        <label>关系类型:</label>
+                        <input type="text" id="query-rel-type" placeholder="例如：WORKS_FOR">
+                    </div>
+                    <div class="form-group">
+                        <label>目标节点标签:</label>
+                        <input type="text" id="query-end-label" placeholder="例如：Company">
+                    </div>
+                    <div class="button-group">
+                        <button class="button-primary" onclick="findRelationships()">查询关系</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>删除关系</h3>
+                    <div class="form-group">
+                        <label>起始节点标签:</label>
+                        <input type="text" id="delete-start-label" placeholder="例如：Person">
+                    </div>
+                    <div class="form-group">
+                        <label>起始节点属性名:</label>
+                        <input type="text" id="delete-start-property" placeholder="例如：id">
+                    </div>
+                    <div class="form-group">
+                        <label>起始节点属性值:</label>
+                        <input type="text" id="delete-start-value" placeholder="例如：1">
+                    </div>
+                    <div class="form-group">
+                        <label>关系类型:</label>
+                        <input type="text" id="delete-rel-type" placeholder="例如：WORKS_FOR">
+                    </div>
+                    <div class="form-group">
+                        <label>目标节点标签:</label>
+                        <input type="text" id="delete-end-label" placeholder="例如：Company">
+                    </div>
+                    <div class="form-group">
+                        <label>目标节点属性名:</label>
+                        <input type="text" id="delete-end-property" placeholder="例如：id">
+                    </div>
+                    <div class="form-group">
+                        <label>目标节点属性值:</label>
+                        <input type="text" id="delete-end-value" placeholder="例如：1">
+                    </div>
+                    <div class="button-group">
+                        <button class="button-danger" onclick="deleteRelationship()">删除关系</button>
+                    </div>
+                </div>
+                
+                <div class="result">
+                    <h3>结果:</h3>
+                    <pre id="relationship-result"></pre>
+                </div>
+            </div>
+            
+            <!-- 批量操作 -->
+            <div id="batch" class="tab-content" style="display: none;">
+                <h2>批量操作</h2>
+                
+                <div class="card">
+                    <h3>批量添加节点</h3>
+                    <div class="form-group">
+                        <label>节点标签:</label>
+                        <input type="text" id="batch-label" placeholder="例如：Person">
+                    </div>
+                    <div class="form-group">
+                        <label>节点数据 (JSON数组):</label>
+                        <textarea id="batch-nodes" placeholder='例如：[{"id": 1, "name": "张三"}, {"id": 2, "name": "李四"}]'></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button class="button-primary" onclick="batchAddNodes()">批量添加节点</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>批量添加关系</h3>
+                    <div class="form-group">
+                        <label>关系数据 (JSON数组):</label>
+                        <textarea id="batch-relationships" placeholder='例如：[{"start_label": "Person", "start_property": "id", "start_value": "1", "rel_type": "WORKS_FOR", "end_label": "Company", "end_property": "id", "end_value": "1"}]'></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button class="button-primary" onclick="batchAddRelationships()">批量添加关系</button>
+                    </div>
+                </div>
+                
+                <div class="result">
+                    <h3>结果:</h3>
+                    <pre id="batch-result"></pre>
+                </div>
+            </div>
+            
+            <!-- 图谱可视化 -->
+            <div id="visualization" class="tab-content" style="display: none;">
+                <h2>图谱可视化</h2>
+                <div class="card">
+                    <div class="button-group">
+                        <button class="button-primary" onclick="loadGraphData()">加载图谱数据</button>
+                        <button class="button-primary" onclick="stopGraphUpdate()">停止实时更新</button>
+                    </div>
+                    <div id="graph-container"></div>
+                </div>
+            </div>
+            
+            <!-- 反馈管理 -->
+            <div id="feedback" class="tab-content" style="display: none;">
+                <h2>反馈管理</h2>
+                <div class="card">
+                    <h3>QA系统反馈</h3>
+                    <div class="button-group">
+                        <button class="button-primary" onclick="loadFeedback()">加载反馈数据</button>
+                        <button class="button-danger" onclick="clearFeedback()">清空反馈</button>
+                    </div>
+                    <div class="result" style="margin-top: 20px;">
+                        <h3>反馈列表:</h3>
+                        <div id="feedback-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 显示标签页
+        function showTab(tabId, evt) {
+            // 隐藏所有标签页
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            // 显示选中的标签页
+            document.getElementById(tabId).style.display = 'block';
+            // 更新菜单按钮状态
+            document.querySelectorAll('.menu button').forEach(button => {
+                button.classList.remove('active');
+            });
+            // 高亮被点击的按钮
+            if (evt && evt.target) {
+                evt.target.classList.add('active');
+            }
+        }
+        
+        // 显示结果
+        function showResult(elementId, data) {
+            document.getElementById(elementId).textContent = JSON.stringify(data, null, 2);
+        }
+        
+        // 显示消息
+        function showMessage(message, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message message-${type}`;
+            messageDiv.textContent = message;
+            
+            // 添加到结果区域上方
+            const resultDiv = document.querySelector('.result');
+            if (resultDiv) {
+                resultDiv.parentNode.insertBefore(messageDiv, resultDiv);
+            }
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+        
+        // 添加属性行
+        function addPropertyRow() {
+            const container = document.getElementById('node-properties-container');
+            const newRow = document.createElement('div');
+            newRow.className = 'property-row';
+            newRow.style.display = 'flex';
+            newRow.style.gap = '10px';
+            newRow.style.marginBottom = '10px';
+            
+            newRow.innerHTML = `
+                <input type="text" class="property-key" placeholder="属性名" style="flex: 1;">
+                <input type="text" class="property-value" placeholder="属性值" style="flex: 1;">
+                <select class="property-type" style="flex: 1;">
+                    <option value="string">字符串</option>
+                    <option value="number">数字</option>
+                    <option value="boolean">布尔值</option>
+                </select>
+                <button type="button" onclick="removePropertyRow(this)" style="padding: 0 10px; background-color: #ff4d4f; color: white; border: none; border-radius: 4px; cursor: pointer;">删除</button>
+            `;
+            
+            container.appendChild(newRow);
+        }
+        
+        // 删除属性行
+        function removePropertyRow(button) {
+            const row = button.closest('.property-row');
+            if (row) {
+                row.remove();
+            }
+        }
+        
+        // 构建节点属性对象
+        function buildNodeProperties() {
+            const rows = document.querySelectorAll('.property-row');
+            const properties = {};
+            
+            rows.forEach(row => {
+                const key = row.querySelector('.property-key').value.trim();
+                const value = row.querySelector('.property-value').value.trim();
+                const type = row.querySelector('.property-type').value;
+                
+                if (key) {
+                    if (type === 'number') {
+                        properties[key] = Number(value);
+                    } else if (type === 'boolean') {
+                        properties[key] = value.toLowerCase() === 'true';
+                    } else {
+                        properties[key] = value;
+                    }
+                }
+            });
+            
+            return properties;
+        }
+        
+        // 添加查询属性行
+        function addSearchPropertyRow() {
+            const container = document.getElementById('search-properties-container');
+            const newRow = document.createElement('div');
+            newRow.className = 'search-property-row';
+            newRow.style.display = 'flex';
+            newRow.style.gap = '10px';
+            newRow.style.marginBottom = '10px';
+            
+            newRow.innerHTML = `
+                <input type="text" class="search-property-key" placeholder="属性名" style="flex: 1;">
+                <input type="text" class="search-property-value" placeholder="属性值" style="flex: 1;">
+                <select class="search-property-type" style="flex: 1;">
+                    <option value="string">字符串</option>
+                    <option value="number">数字</option>
+                    <option value="boolean">布尔值</option>
+                </select>
+                <button type="button" onclick="removeSearchPropertyRow(this)" style="padding: 0 10px; background-color: #ff4d4f; color: white; border: none; border-radius: 4px; cursor: pointer;">删除</button>
+            `;
+            
+            container.appendChild(newRow);
+        }
+        
+        // 删除查询属性行
+        function removeSearchPropertyRow(button) {
+            const row = button.closest('.search-property-row');
+            if (row) {
+                row.remove();
+            }
+        }
+        
+        // 构建查询属性对象
+        function buildSearchProperties() {
+            const rows = document.querySelectorAll('.search-property-row');
+            const properties = {};
+            
+            rows.forEach(row => {
+                const key = row.querySelector('.search-property-key').value.trim();
+                const value = row.querySelector('.search-property-value').value.trim();
+                const type = row.querySelector('.search-property-type').value;
+                
+                if (key) {
+                    if (type === 'number') {
+                        properties[key] = Number(value);
+                    } else if (type === 'boolean') {
+                        properties[key] = value.toLowerCase() === 'true';
+                    } else {
+                        properties[key] = value;
+                    }
+                }
+            });
+            
+            return properties;
+        }
+        
+        // 添加修改属性行
+        function addUpdatePropertyRow() {
+            const container = document.getElementById('update-properties-container');
+            const newRow = document.createElement('div');
+            newRow.className = 'update-property-row';
+            newRow.style.display = 'flex';
+            newRow.style.gap = '10px';
+            newRow.style.marginBottom = '10px';
+            
+            newRow.innerHTML = `
+                <input type="text" class="update-property-key" placeholder="属性名" style="flex: 1;">
+                <input type="text" class="update-property-value" placeholder="属性值" style="flex: 1;">
+                <select class="update-property-type" style="flex: 1;">
+                    <option value="string">字符串</option>
+                    <option value="number">数字</option>
+                    <option value="boolean">布尔值</option>
+                </select>
+                <button type="button" onclick="removeUpdatePropertyRow(this)" style="padding: 0 10px; background-color: #ff4d4f; color: white; border: none; border-radius: 4px; cursor: pointer;">删除</button>
+            `;
+            
+            container.appendChild(newRow);
+        }
+        
+        // 删除修改属性行
+        function removeUpdatePropertyRow(button) {
+            const row = button.closest('.update-property-row');
+            if (row) {
+                row.remove();
+            }
+        }
+        
+        // 构建修改属性对象
+        function buildUpdateProperties() {
+            const rows = document.querySelectorAll('.update-property-row');
+            const properties = {};
+            
+            rows.forEach(row => {
+                const key = row.querySelector('.update-property-key').value.trim();
+                const value = row.querySelector('.update-property-value').value.trim();
+                const type = row.querySelector('.update-property-type').value;
+                
+                if (key) {
+                    if (type === 'number') {
+                        properties[key] = Number(value);
+                    } else if (type === 'boolean') {
+                        properties[key] = value.toLowerCase() === 'true';
+                    } else {
+                        properties[key] = value;
+                    }
+                }
+            });
+            
+            return properties;
+        }
+        
+        // 添加关系属性行
+        function addRelPropertyRow() {
+            const container = document.getElementById('rel-properties-container');
+            const newRow = document.createElement('div');
+            newRow.className = 'rel-property-row';
+            newRow.style.display = 'flex';
+            newRow.style.gap = '10px';
+            newRow.style.marginBottom = '10px';
+            
+            newRow.innerHTML = `
+                <input type="text" class="rel-property-key" placeholder="属性名" style="flex: 1;">
+                <input type="text" class="rel-property-value" placeholder="属性值" style="flex: 1;">
+                <select class="rel-property-type" style="flex: 1;">
+                    <option value="string">字符串</option>
+                    <option value="number">数字</option>
+                    <option value="boolean">布尔值</option>
+                </select>
+                <button type="button" onclick="removeRelPropertyRow(this)" style="padding: 0 10px; background-color: #ff4d4f; color: white; border: none; border-radius: 4px; cursor: pointer;">删除</button>
+            `;
+            
+            container.appendChild(newRow);
+        }
+        
+        // 删除关系属性行
+        function removeRelPropertyRow(button) {
+            const row = button.closest('.rel-property-row');
+            if (row) {
+                row.remove();
+            }
+        }
+        
+        // 构建关系属性对象
+        function buildRelProperties() {
+            const rows = document.querySelectorAll('.rel-property-row');
+            const properties = {};
+            
+            rows.forEach(row => {
+                const key = row.querySelector('.rel-property-key').value.trim();
+                const value = row.querySelector('.rel-property-value').value.trim();
+                const type = row.querySelector('.rel-property-type').value;
+                
+                if (key) {
+                    if (type === 'number') {
+                        properties[key] = Number(value);
+                    } else if (type === 'boolean') {
+                        properties[key] = value.toLowerCase() === 'true';
+                    } else {
+                        properties[key] = value;
+                    }
+                }
+            });
+            
+            return properties;
+        }
+        
+        // 添加节点
+        function addNode() {
+            const label = document.getElementById('node-label').value;
+            const properties = buildNodeProperties();
+            
+            if (!label || Object.keys(properties).length === 0) {
+                showMessage('请填写节点标签和至少一个属性', 'error');
+                return;
+            }
+            
+            axios.post('http://localhost:5000/api/nodes', {
+                label: label,
+                properties: properties
+            })
+            .then(response => {
+                showResult('node-result', response.data);
+                showMessage('节点添加成功', 'success');
+            })
+            .catch(error => {
+                showResult('node-result', { error: error.message });
+                showMessage('节点添加失败: ' + error.message, 'error');
+            });
+        }
+        
+        // 查询节点
+        function findNodes() {
+            const label = document.getElementById('search-label').value;
+            const properties = buildSearchProperties();
+            
+            let url = 'http://localhost:5000/api/nodes';
+            let params = [];
+            if (label) {
+                params.push(`label=${label}`);
+            }
+            for (const [key, value] of Object.entries(properties)) {
+                params.push(`${key}=${encodeURIComponent(value)}`);
+            }
+            if (params.length > 0) {
+                url += '?' + params.join('&');
+            }
+            
+            axios.get(url)
+            .then(response => {
+                showResult('node-result', response.data);
+                showMessage('节点查询成功', 'success');
+            })
+            .catch(error => {
+                showResult('node-result', { error: error.message });
+                showMessage('节点查询失败: ' + error.message, 'error');
+            });
+        }
+        
+        // 修改节点
+        function updateNode() {
+            const label = document.getElementById('update-label').value;
+            const propertyName = document.getElementById('update-property-name').value;
+            const propertyValue = document.getElementById('update-property-value').value;
+            const properties = buildUpdateProperties();
+            
+            if (!label || !propertyName || !propertyValue || Object.keys(properties).length === 0) {
+                showMessage('请填写完整的修改信息', 'error');
+                return;
+            }
+            
+            axios.put('http://localhost:5000/api/nodes/update', {
+                label: label,
+                property_name: propertyName,
+                property_value: propertyValue,
+                new_properties: properties
+            })
+            .then(response => {
+                showResult('node-result', response.data);
+                showMessage('节点修改成功', 'success');
+            })
+            .catch(error => {
+                showResult('node-result', { error: error.message });
+                showMessage('节点修改失败: ' + error.message, 'error');
+            });
+        }
+        
+        // 删除节点
+        function deleteNode() {
+            const label = document.getElementById('delete-label').value;
+            const propertyName = document.getElementById('delete-property-name').value;
+            const propertyValue = document.getElementById('delete-property-value').value;
+            const propertyType = document.getElementById('delete-property-type').value;
+            
+            if (!label || !propertyName || !propertyValue) {
+                showMessage('请填写完整的删除信息', 'error');
+                return;
+            }
+            
+            // 根据类型转换属性值
+            let convertedValue = propertyValue;
+            if (propertyType === 'number') {
+                convertedValue = Number(propertyValue);
+            } else if (propertyType === 'boolean') {
+                convertedValue = propertyValue.toLowerCase() === 'true';
+            }
+            
+            axios.delete('http://localhost:5000/api/nodes', {
+                data: {
+                    label: label,
+                    property_name: propertyName,
+                    property_value: convertedValue
+                }
+            })
+            .then(response => {
+                showResult('node-result', response.data);
+                showMessage('节点删除成功', 'success');
+            })
+            .catch(error => {
+                showResult('node-result', { error: error.message });
+                showMessage('节点删除失败: ' + error.message, 'error');
+            });
+        }
+        
+        // 添加关系
+        function addRelationship() {
+            const startLabel = document.getElementById('start-label').value;
+            const startProperty = document.getElementById('start-property').value;
+            const startValue = document.getElementById('start-value').value;
+            const relType = document.getElementById('rel-type').value;
+            const endLabel = document.getElementById('end-label').value;
+            const endProperty = document.getElementById('end-property').value;
+            const endValue = document.getElementById('end-value').value;
+            const properties = buildRelProperties();
+            
+            if (!startLabel || !startProperty || !startValue || !relType || !endLabel || !endProperty || !endValue) {
+                showMessage('请填写完整的关系信息', 'error');
+                return;
+            }
+            
+            axios.post('http://localhost:5000/api/relationships', {
+                start_label: startLabel,
+                start_property: startProperty,
+                start_value: startValue,
+                rel_type: relType,
+                end_label: endLabel,
+                end_property: endProperty,
+                end_value: endValue,
+                properties: properties
+            })
+            .then(response => {
+                showResult('relationship-result', response.data);
+                showMessage('关系添加成功', 'success');
+            })
+            .catch(error => {
+                showResult('relationship-result', { error: error.message });
+                showMessage('关系添加失败: ' + error.message, 'error');
+            });
+        }
+        
+        // 查询关系
+        function findRelationships() {
+            const startLabel = document.getElementById('query-start-label').value;
+            const relType = document.getElementById('query-rel-type').value;
+            const endLabel = document.getElementById('query-end-label').value;
+            
+            let url = 'http://localhost:5000/api/relationships';
+            let params = [];
+            if (startLabel) {
+                params.push(`start_label=${startLabel}`);
+            }
+            if (relType) {
+                params.push(`rel_type=${relType}`);
+            }
+            if (endLabel) {
+                params.push(`end_label=${endLabel}`);
+            }
+            if (params.length > 0) {
+                url += '?' + params.join('&');
+            }
+            
+            axios.get(url)
+            .then(response => {
+                showResult('relationship-result', response.data);
+                showMessage('关系查询成功', 'success');
+            })
+            .catch(error => {
+                showResult('relationship-result', { error: error.message });
+                showMessage('关系查询失败: ' + error.message, 'error');
+            });
+        }
+        
+        // 删除关系
+        function deleteRelationship() {
+            const startLabel = document.getElementById('delete-start-label').value;
+            const startProperty = document.getElementById('delete-start-property').value;
+            const startValue = document.getElementById('delete-start-value').value;
+            const relType = document.getElementById('delete-rel-type').value;
+            const endLabel = document.getElementById('delete-end-label').value;
+            const endProperty = document.getElementById('delete-end-property').value;
+            const endValue = document.getElementById('delete-end-value').value;
+            
+            if (!startLabel || !startProperty || !startValue || !relType || !endLabel || !endProperty || !endValue) {
+                showMessage('请填写完整的删除信息', 'error');
+                return;
+            }
+            
+            axios.delete('http://localhost:5000/api/relationships', {
+                data: {
+                    start_label: startLabel,
+                    start_property: startProperty,
+                    start_value: startValue,
+                    rel_type: relType,
+                    end_label: endLabel,
+                    end_property: endProperty,
+                    end_value: endValue
+                }
+            })
+            .then(response => {
+                showResult('relationship-result', response.data);
+                showMessage('关系删除成功', 'success');
+            })
+            .catch(error => {
+                showResult('relationship-result', { error: error.message });
+                showMessage('关系删除失败: ' + error.message, 'error');
+            });
+        }
+        
+        // 批量添加节点
+        function batchAddNodes() {
+            const label = document.getElementById('batch-label').value;
+            const nodesData = document.getElementById('batch-nodes').value;
+            
+            if (!label || !nodesData) {
+                showMessage('请填写完整的批量添加信息', 'error');
+                return;
+            }
+            
+            try {
+                const parsedNodesData = JSON.parse(nodesData);
+                
+                axios.post('http://localhost:5000/api/batch/nodes', {
+                    label: label,
+                    nodes_data: parsedNodesData
+                })
+                .then(response => {
+                    showResult('batch-result', response.data);
+                    showMessage('批量节点添加成功', 'success');
+                })
+                .catch(error => {
+                    showResult('batch-result', { error: error.message });
+                    showMessage('批量节点添加失败: ' + error.message, 'error');
+                });
+            } catch (error) {
+                showMessage('JSON格式错误，请检查节点数据输入', 'error');
+            }
+        }
+        
+        // 批量添加关系
+        function batchAddRelationships() {
+            const relationshipsData = document.getElementById('batch-relationships').value;
+            
+            if (!relationshipsData) {
+                showMessage('请填写完整的批量添加信息', 'error');
+                return;
+            }
+            
+            try {
+                const parsedRelationshipsData = JSON.parse(relationshipsData);
+                
+                axios.post('http://localhost:5000/api/batch/relationships', {
+                    relationships_data: parsedRelationshipsData
+                })
+                .then(response => {
+                    showResult('batch-result', response.data);
+                    showMessage('批量关系添加成功', 'success');
+                })
+                .catch(error => {
+                    showResult('batch-result', { error: error.message });
+                    showMessage('批量关系添加失败: ' + error.message, 'error');
+                });
+            } catch (error) {
+                showMessage('JSON格式错误，请检查关系数据输入', 'error');
+            }
+        }
+        
+        // 实时可视化图谱数据
+        let graphInterval = null;
+        
+        function loadGraphData() {
+            // 清除之前的定时器
+            if (graphInterval) {
+                clearInterval(graphInterval);
+            }
+            
+            // 加载数据并开始实时更新
+            updateGraph();
+            
+            // 设置每5秒更新一次
+            graphInterval = setInterval(updateGraph, 5000);
+            showMessage('开始实时更新图谱数据', 'success');
+        }
+        
+        function stopGraphUpdate() {
+            if (graphInterval) {
+                clearInterval(graphInterval);
+                graphInterval = null;
+                showMessage('已停止实时更新', 'success');
+            } else {
+                showMessage('当前没有正在运行的实时更新', 'error');
+            }
+        }
+        
+        function updateGraph() {
+            const graphContainer = document.getElementById('graph-container');
+            
+            // 显示加载状态
+            graphContainer.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%;"><div class="loading"></div><span style="margin-left: 10px;">加载中...</span></div>';
+            
+            // 同时获取节点和关系数据
+            Promise.all([
+                axios.get('http://localhost:5000/api/nodes'),
+                axios.get('http://localhost:5000/api/relationships')
+            ])
+            .then(([nodesResponse, relationshipsResponse]) => {
+                const nodes = nodesResponse.data.nodes;
+                const relationships = relationshipsResponse.data.relationships;
+                
+                // 构建D3需要的数据格式
+                const graphData = {
+                    nodes: nodes.map(node => ({
+                        id: node.id.toString(),
+                        label: node.name || `Node ${node.id}`,
+                        group: 1,
+                        properties: node  // 保存完整的节点属性
+                    })),
+                    links: relationships.map((rel, index) => ({
+                        source: rel.start.id.toString(),
+                        target: rel.end.id.toString(),
+                        value: 1,
+                        type: rel.relationship.type || "关系"  // 保存关系类型
+                    }))
+                };
+                
+                // 清空容器
+                graphContainer.innerHTML = '';
+                
+                // 创建力导向图
+                const width = graphContainer.clientWidth;
+                const height = graphContainer.clientHeight;
+                
+                const svg = d3.select("#graph-container")
+                    .append("svg")
+                    .attr("width", width)
+                    .attr("height", height)
+                    .attr("style", "background-color: #fafafa; border-radius: 8px;");
+                
+                // 创建提示框
+                const tooltip = d3.select("body")
+                    .append("div")
+                    .attr("class", "tooltip")
+                    .style("position", "fixed")
+                    .style("background", "rgba(0, 0, 0, 0.8)")
+                    .style("color", "white")
+                    .style("padding", "10px")
+                    .style("border-radius", "5px")
+                    .style("pointer-events", "none")
+                    .style("display", "none")
+                    .style("max-width", "300px")
+                    .style("font-size", "12px")
+                    .style("z-index", "1001")
+                    .style("box-shadow", "0 2px 8px rgba(0, 0, 0, 0.3)")
+                    .style("transition", "all 0.2s ease");
+                
+                // 确保tooltip在所有元素之上
+                tooltip.node().style.zIndex = "9999";
+                
+                const simulation = d3.forceSimulation(graphData.nodes)
+                    .force("link", d3.forceLink(graphData.links).id(d => d.id).distance(120))
+                    .force("charge", d3.forceManyBody().strength(-400))
+                    .force("center", d3.forceCenter(width / 2, height / 2))
+                    .force("collision", d3.forceCollide().radius(30));
+                
+                // 创建连线
+                const link = svg.append("g")
+                    .selectAll("line")
+                    .data(graphData.links)
+                    .enter()
+                    .append("line")
+                    .attr("stroke", "#999")
+                    .attr("stroke-opacity", 0.6)
+                    .attr("stroke-width", 2)
+                    .attr("stroke-dasharray", "5,5");
+                
+                // 创建关系标签
+                const linkLabels = svg.append("g")
+                    .selectAll("text")
+                    .data(graphData.links)
+                    .enter()
+                    .append("text")
+                    .attr("text-anchor", "middle")
+                    .attr("font-size", "12px")
+                    .attr("fill", "#666")
+                    .text(d => d.type);
+                
+                // 创建节点
+                const node = svg.append("g")
+                    .selectAll("g")
+                    .data(graphData.nodes)
+                    .enter()
+                    .append("g")
+                    .call(d3.drag()
+                        .on("start", dragstarted)
+                        .on("drag", dragged)
+                        .on("end", dragended))
+                    .on("mouseover", function(event, d) {
+                        // 阻止事件冒泡
+                        event.stopPropagation();
+                        
+                        // 放大节点并改变颜色
+                        d3.select(this).select("circle").attr("r", 25).attr("fill", "#40a9ff");
+                        
+                        // 显示提示框
+                        let tooltipContent = `<strong>${d.label}</strong><br/>`;
+                        if (d.properties) {
+                            for (const [key, value] of Object.entries(d.properties)) {
+                                if (key !== 'id' && key !== 'name') {
+                                    tooltipContent += `${key}: ${value}<br/>`;
+                                }
+                            }
+                        }
+                        
+                        // 计算tooltip位置，确保不会超出屏幕
+                        let left = event.clientX + 10;
+                        let top = event.clientY - 28;
+                        
+                        // 检查是否会超出屏幕右侧
+                        if (left + 300 > window.innerWidth) {
+                            left = event.clientX - 310;
+                        }
+                        
+                        // 检查是否会超出屏幕顶部
+                        if (top < 0) {
+                            top = event.clientY + 10;
+                        }
+                        
+                        tooltip.html(tooltipContent)
+                            .style("left", left + "px")
+                            .style("top", top + "px")
+                            .style("display", "block")
+                            .style("opacity", "0")
+                            .transition()
+                            .duration(200)
+                            .style("opacity", "1");
+                    })
+                    .on("mouseout", function(event, d) {
+                        // 阻止事件冒泡
+                        event.stopPropagation();
+                        
+                        // 恢复节点大小和颜色
+                        d3.select(this).select("circle").attr("r", 20).attr("fill", "#1890ff");
+                        
+                        // 隐藏提示框
+                        tooltip.transition()
+                            .duration(200)
+                            .style("opacity", "0")
+                            .on("end", function() {
+                                tooltip.style("display", "none");
+                            });
+                    })
+                    .on("click", function(event, d) {
+                        // 阻止事件冒泡
+                        event.stopPropagation();
+                        
+                        // 点击节点显示详细属性
+                        let propertiesContent = `<h3>${d.label} 的属性</h3>`;
+                        if (d.properties) {
+                            propertiesContent += "<pre>" + JSON.stringify(d.properties, null, 2) + "</pre>";
+                        } else {
+                            propertiesContent += "<p>该节点没有属性</p>";
+                        }
+                        
+                        // 创建模态框
+                        const modal = document.createElement('div');
+                        modal.style.position = 'fixed';
+                        modal.style.top = '0';
+                        modal.style.left = '0';
+                        modal.style.width = '100%';
+                        modal.style.height = '100%';
+                        modal.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+                        modal.style.display = 'flex';
+                        modal.style.alignItems = 'center';
+                        modal.style.justifyContent = 'center';
+                        modal.style.zIndex = '9999';
+                        modal.style.opacity = '0';
+                        modal.style.transition = 'opacity 0.3s ease';
+                        
+                        // 添加到页面后再设置透明度，触发过渡效果
+                        document.body.appendChild(modal);
+                        setTimeout(() => {
+                            modal.style.opacity = '1';
+                        }, 10);
+                        
+                        const modalContent = document.createElement('div');
+                        modalContent.style.backgroundColor = 'white';
+                        modalContent.style.padding = '20px';
+                        modalContent.style.borderRadius = '8px';
+                        modalContent.style.maxWidth = '500px';
+                        modalContent.style.maxHeight = '80%';
+                        modalContent.style.overflowY = 'auto';
+                        modalContent.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+                        modalContent.style.transform = 'scale(0.9)';
+                        modalContent.style.transition = 'transform 0.3s ease';
+                        
+                        // 添加到模态框后再设置缩放，触发过渡效果
+                        modal.appendChild(modalContent);
+                        setTimeout(() => {
+                            modalContent.style.transform = 'scale(1)';
+                        }, 10);
+                        
+                        const closeButton = document.createElement('button');
+                        closeButton.textContent = '关闭';
+                        closeButton.style.marginTop = '15px';
+                        closeButton.style.padding = '8px 16px';
+                        closeButton.style.backgroundColor = '#1890ff';
+                        closeButton.style.color = 'white';
+                        closeButton.style.border = 'none';
+                        closeButton.style.borderRadius = '4px';
+                        closeButton.style.cursor = 'pointer';
+                        closeButton.style.transition = 'background-color 0.3s ease';
+                        
+                        closeButton.onclick = function() {
+                            // 关闭动画
+                            modal.style.opacity = '0';
+                            modalContent.style.transform = 'scale(0.9)';
+                            setTimeout(() => {
+                                document.body.removeChild(modal);
+                            }, 300);
+                        };
+                        
+                        // 添加悬停效果
+                        closeButton.onmouseover = function() {
+                            closeButton.style.backgroundColor = '#40a9ff';
+                        };
+                        
+                        closeButton.onmouseout = function() {
+                            closeButton.style.backgroundColor = '#1890ff';
+                        };
+                        
+                        // 添加点击模态框背景关闭功能
+                        modal.onclick = function(event) {
+                            if (event.target === modal) {
+                                closeButton.onclick();
+                            }
+                        };
+                        
+                        modalContent.innerHTML = propertiesContent;
+                        modalContent.appendChild(closeButton);
+                    });
+                
+                // 添加节点圆圈
+                node.append("circle")
+                    .attr("r", 20)
+                    .attr("fill", "#1890ff")
+                    .attr("stroke", "#096dd9")
+                    .attr("stroke-width", 2);
+                
+                // 添加节点标签
+                node.append("text")
+                    .text(d => d.label)
+                    .attr("text-anchor", "middle")
+                    .attr("dy", 5)
+                    .attr("fill", "white")
+                    .attr("font-size", "12px")
+                    .attr("font-weight", "500");
+                
+                // 更新力导向图
+                simulation.on("tick", () => {
+                    link
+                        .attr("x1", d => d.source.x)
+                        .attr("y1", d => d.source.y)
+                        .attr("x2", d => d.target.x)
+                        .attr("y2", d => d.target.y);
+                    
+                    linkLabels
+                        .attr("x", d => (d.source.x + d.target.x) / 2)
+                        .attr("y", d => (d.source.y + d.target.y) / 2);
+                    
+                    node.attr("transform", d => `translate(${d.x},${d.y})`);
+                });
+                
+                // 拖拽函数
+                function dragstarted(event, d) {
+                    if (!event.active) simulation.alphaTarget(0.3).restart();
+                    d.fx = d.x;
+                    d.fy = d.y;
+                }
+                
+                function dragged(event, d) {
+                    d.fx = event.x;
+                    d.fy = event.y;
+                }
+                
+                function dragended(event, d) {
+                    if (!event.active) simulation.alphaTarget(0);
+                    d.fx = null;
+                    d.fy = null;
+                }
+                
+                console.log('图谱数据已更新');
+            })
+            .catch(error => {
+                console.error("加载图谱数据失败:", error);
+                graphContainer.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #ff4d4f;">加载失败: ' + error.message + '</div>';
+                showMessage('图谱数据加载失败: ' + error.message, 'error');
+            });
+        }
+        
+        // 页面卸载时清除定时器
+        window.addEventListener('beforeunload', function() {
+            if (graphInterval) {
+                clearInterval(graphInterval);
+            }
+        });
+        
+        // 加载反馈数据
+        function loadFeedback() {
+            // 显示加载状态
+            document.getElementById('feedback-list').innerHTML = '<div style="text-align: center; padding: 20px;"><div class="loading"></div> 加载中...</div>';
+            
+            // 从服务器API获取反馈数据
+            axios.get('http://localhost:5000/api/feedback')
+                .then(response => {
+                    if (response.data.success) {
+                        displayFeedback(response.data.feedback);
+                        showMessage('反馈数据加载成功', 'success');
+                    } else {
+                        document.getElementById('feedback-list').innerHTML = '<div style="text-align: center; padding: 20px; color: #ff4d4f;">加载反馈数据失败: ' + (response.data.error || '未知错误') + '</div>';
+                        showMessage('加载反馈数据失败', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('feedback-list').innerHTML = '<div style="text-align: center; padding: 20px; color: #ff4d4f;">加载反馈数据失败</div>';
+                    showMessage('加载反馈数据失败: ' + error.message, 'error');
+                });
+        }
+        
+        // 显示反馈数据
+        function displayFeedback(feedbackList) {
+            const feedbackContainer = document.getElementById('feedback-list');
+            
+            if (!feedbackList || feedbackList.length === 0) {
+                feedbackContainer.innerHTML = '<div style="text-align: center; padding: 20px; color: #999;">暂无反馈数据</div>';
+                return;
+            }
+            
+            let html = '';
+            
+            feedbackList.forEach(feedback => {
+                const feedbackType = getFeedbackTypeText(feedback.type);
+                const hasImage = feedback.image ? true : false;
+                
+                html += `
+                    <div style="border: 1px solid #e8e8e8; border-radius: 8px; padding: 16px; margin-bottom: 16px; background-color: #fafafa;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                            <div>
+                                <strong>ID:</strong> ${feedback.id}<br>
+                                <strong>类型:</strong> ${feedbackType}<br>
+                                <strong>时间:</strong> ${new Date(feedback.timestamp).toLocaleString()}
+                            </div>
+                            ${feedback.contact ? `<div style="background-color: #e6f7ff; padding: 8px 12px; border-radius: 4px; font-size: 12px;">${feedback.contact}</div>` : ''}
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <strong>内容:</strong><br>
+                            <div style="background-color: white; padding: 12px; border-radius: 4px; margin-top: 4px;">${feedback.content}</div>
+                        </div>
+                        ${hasImage ? `
+                            <div style="margin-top: 12px;">
+                                <strong>图片:</strong><br>
+                                <img src="http://localhost:5000/feedback/${feedback.image}" style="max-width: 100%; max-height: 300px; margin-top: 8px; border-radius: 4px; border: 1px solid #e8e8e8;">
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+            
+            feedbackContainer.innerHTML = html;
+        }
+        
+        // 获取反馈类型文本
+        function getFeedbackTypeText(type) {
+            const typeMap = {
+                'answer_error': '回答错误',
+                'knowledge_gap': '知识缺失',
+                'system_error': '系统错误',
+                'suggestion': '功能建议',
+                'other': '其他问题'
+            };
+            return typeMap[type] || type;
+        }
+        
+        // 清空反馈
+        function clearFeedback() {
+            if (confirm('确定要清空所有反馈数据吗？此操作不可恢复。')) {
+                // 实际项目中，这里应该调用服务器API来清空反馈数据
+                // 这里我们只是模拟清空操作
+                document.getElementById('feedback-list').innerHTML = '<div style="text-align: center; padding: 20px; color: #52c41a;">反馈数据已清空</div>';
+                showMessage('反馈数据已清空', 'success');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大学数据结构课程知识点问答系统</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background-color: #f5f7fa;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        .app-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        /* 左侧对话列表 */
+        .sidebar {
+            width: 300px;
+            background-color: #fff;
+            border-right: 1px solid #e8e8e8;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        .sidebar-header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0;
+        }
+        .new-chat-btn {
+            width: 100%;
+            margin: 15px 0;
+            padding: 12px;
+            border: 1px solid #e8e8e8;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            font-size: 14px;
+            font-weight: 500;
+            color: #667eea;
+            transition: all 0.3s ease;
+        }
+        .new-chat-btn:hover {
+            background-color: #e3f2fd;
+            border-color: #667eea;
+        }
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        .chat-item {
+            padding: 12px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            margin-bottom: 8px;
+            border: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #fff;
+        }
+        .chat-item:hover {
+            background-color: #f8f9fa;
+        }
+        .chat-item.active {
+            background-color: #e3f2fd;
+            border-color: #667eea;
+        }
+        .chat-item-content {
+            flex: 1;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .chat-item-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .chat-item-time {
+            font-size: 12px;
+            color: #999;
+        }
+        .chat-item-delete {
+            padding: 6px 10px;
+            border: none;
+            background: transparent;
+            color: #999;
+            cursor: pointer;
+            border-radius: 4px;
+            opacity: 0;
+            transition: all 0.2s ease;
+        }
+        .chat-item:hover .chat-item-delete {
+            opacity: 1;
+        }
+        .chat-item-delete:hover {
+            color: #dc3545;
+            background-color: rgba(220, 53, 69, 0.1);
+        }
+        /* 右侧聊天界面 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #f5f7fa;
+        }
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .chat-header .logo {
+            display: flex;
+            align-items: center;
+        }
+        .chat-header .logo i {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+        .chat-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            background-color: #fafafa;
+        }
+        .chat-body::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-body::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .chat-body::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+        .chat-body::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        .message {
+            margin-bottom: 20px;
+            max-width: 85%;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .user-message {
+            background-color: #e3f2fd;
+            border-radius: 18px 18px 4px 18px;
+            padding: 12px 18px;
+            margin-left: auto;
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.15);
+        }
+        .bot-message {
+            background-color: #fff;
+            border-radius: 18px 18px 18px 4px;
+            padding: 12px 18px;
+            margin-right: auto;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        .message-content {
+            word-wrap: break-word;
+            line-height: 1.6;
+        }
+        .message-time {
+            font-size: 11px;
+            color: #9e9e9e;
+            margin-top: 5px;
+            text-align: right;
+        }
+        .kg-info {
+            background-color: #f8f9fa;
+            border-left: 3px solid #667eea;
+            padding: 10px 15px;
+            margin-top: 10px;
+            border-radius: 0 8px 8px 0;
+            font-size: 12px;
+        }
+        .kg-info-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        .kg-info-item {
+            color: #6c757d;
+            margin-bottom: 3px;
+        }
+        .kg-info-item i {
+            margin-right: 5px;
+            color: #764ba2;
+        }
+        .chat-footer {
+            padding: 20px;
+            border-top: 1px solid #f0f0f0;
+            background-color: #fff;
+        }
+        .input-group {
+            margin-bottom: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-radius: 25px;
+            overflow: hidden;
+        }
+        .input-group input {
+            border: none;
+            border-radius: 25px 0 0 25px;
+            padding: 12px 20px;
+            font-size: 14px;
+        }
+        .input-group input:focus {
+            box-shadow: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 0 25px 25px 0;
+            padding: 0 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        .chat-footer .hint {
+            font-size: 12px;
+            color: #9e9e9e;
+            text-align: center;
+        }
+        .suggestions-container {
+            margin-top: 20px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+        }
+        .suggestions-header {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #343a40;
+        }
+        .suggestions-header i {
+            margin-right: 8px;
+            color: #667eea;
+        }
+        .suggestion-item {
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            color: #495057;
+        }
+        .suggestion-item:hover {
+            background-color: #e3f2fd;
+            transform: translateX(5px);
+        }
+        .suggestion-item i {
+            margin-right: 8px;
+            color: #764ba2;
+        }
+        .empty-chat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #9e9e9e;
+            text-align: center;
+        }
+        .empty-chat i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        .empty-chat h3 {
+            margin-bottom: 10px;
+            color: #666;
+        }
+        .empty-chat p {
+            max-width: 400px;
+            line-height: 1.6;
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 250px;
+            }
+            .chat-body {
+                padding: 20px;
+            }
+            .message {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 左侧对话列表 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>智能问答助手</h1>
+            </div>
+            <button class="new-chat-btn" id="new-chat-btn">
+                <i class="fa fa-plus-circle"></i> 新对话
+            </button>
+            <div class="chat-list" id="chat-list">
+                <!-- 对话列表将在这里动态添加 -->
+            </div>
+        </div>
+        
+        <!-- 右侧聊天界面 -->
+        <div class="main-content">
+            <div class="chat-header">
+                <div class="logo">
+                    <i class="fa fa-comments-o"></i>
+                    <span>智能问答助手</span>
+                </div>
+                <div class="header-actions">
+                    <span class="badge bg-light text-dark" id="current-source">知识图谱 + AI</span>
+                </div>
+            </div>
+            <div class="chat-body" id="chat-body">
+                <!-- 空状态 -->
+                <div class="empty-chat" id="empty-chat">
+                    <i class="fa fa-comment-o"></i>
+                    <h3>开始新对话</h3>
+                    <p>点击左侧的"新对话"按钮，开始向我询问数据结构相关的问题</p>
+                </div>
+            </div>
+            <div class="chat-footer">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="question-input" placeholder="请输入你的问题...">
+                    <button class="btn btn-primary" id="send-btn">
+                        <i class="fa fa-paper-plane"></i> 发送
+                    </button>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <div class="hint">
+                        <i class="fa fa-lightbulb-o"></i> 提示：你可以询问关于数据结构的概念、算法等问题，例如"什么是线性表？"、"栈的特点是什么？"等。
+                    </div>
+                    <button class="btn btn-outline-secondary btn-sm" id="feedback-btn">
+                        <i class="fa fa-commenting-o"></i> 反馈问题
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Axios for API calls -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    
+    <!-- 反馈模态框 -->
+    <div class="modal fade" id="feedbackModal" tabindex="-1" aria-labelledby="feedbackModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="feedbackModalLabel">问题反馈</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="feedbackForm">
+                        <div class="mb-3">
+                            <label for="feedbackType" class="form-label">反馈类型</label>
+                            <select class="form-select" id="feedbackType" required>
+                                <option value="">请选择反馈类型</option>
+                                <option value="answer_error">回答错误</option>
+                                <option value="knowledge_gap">知识缺失</option>
+                                <option value="system_error">系统错误</option>
+                                <option value="suggestion">功能建议</option>
+                                <option value="other">其他问题</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="feedbackContent" class="form-label">反馈内容</label>
+                            <textarea class="form-control" id="feedbackContent" rows="4" placeholder="请详细描述您遇到的问题..." required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="feedbackImage" class="form-label">上传图片（可选）</label>
+                            <input type="file" class="form-control" id="feedbackImage" accept="image/*">
+                            <div class="form-text">支持JPG、PNG、GIF格式的图片，大小不超过5MB</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="feedbackContact" class="form-label">联系方式（可选）</label>
+                            <input type="text" class="form-control" id="feedbackContact" placeholder="请留下您的邮箱或手机号，以便我们回复您">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="submitFeedbackBtn">提交反馈</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 对话管理
+        let conversations = [];
+        let currentConversationId = null;
+        
+        // 获取当前时间
+        function getCurrentTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            return `${hours}:${minutes}`;
+        }
+        
+        // 生成唯一ID
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+        
+        // 加载对话
+        function loadConversations() {
+            const savedConversations = localStorage.getItem('conversations');
+            if (savedConversations) {
+                conversations = JSON.parse(savedConversations);
+                if (conversations.length > 0) {
+                    currentConversationId = conversations[0].id;
+                } else {
+                    currentConversationId = null;
+                }
+            } else {
+                conversations = [];
+                currentConversationId = null;
+            }
+            renderConversationList();
+            renderChat();
+        }
+        
+        // 保存对话
+        function saveConversations() {
+            localStorage.setItem('conversations', JSON.stringify(conversations));
+        }
+        
+        // 创建新对话
+        function createNewConversation() {
+            const conversation = {
+                id: generateId(),
+                title: '新对话',
+                messages: [],
+                createdAt: new Date().toISOString()
+            };
+            conversations.unshift(conversation);
+            currentConversationId = conversation.id;
+            saveConversations();
+            renderConversationList();
+            renderChat();
+            document.getElementById('question-input').focus();
+        }
+        
+        // 获取当前对话
+        function getCurrentConversation() {
+            return conversations.find(c => c.id === currentConversationId);
+        }
+        
+        // 创建新对话对象（不切换）
+        function createNewConversationObject() {
+            const conversation = {
+                id: generateId(),
+                title: '新对话',
+                messages: [],
+                createdAt: new Date().toISOString()
+            };
+            conversations.unshift(conversation);
+            currentConversationId = conversation.id;
+            saveConversations();
+            renderConversationList();
+            renderChat();
+            return conversation;
+        }
+
+        // 切换对话
+        function switchConversation(conversationId) {
+            currentConversationId = conversationId;
+            renderConversationList();
+            renderChat();
+        }
+
+        // 删除对话
+        function deleteConversation(conversationId) {
+            if (!confirm('确定要删除这个对话吗？')) {
+                return;
+            }
+
+            const index = conversations.findIndex(c => c.id === conversationId);
+            if (index !== -1) {
+                conversations.splice(index, 1);
+
+                // 如果删除的是当前对话，切换到另一个
+                if (currentConversationId === conversationId) {
+                    if (conversations.length > 0) {
+                        currentConversationId = conversations[0].id;
+                    } else {
+                        currentConversationId = null;
+                    }
+                }
+
+                saveConversations();
+                renderConversationList();
+                renderChat();
+            }
+        }
+        
+        // 渲染对话列表
+        function renderConversationList() {
+            const chatList = document.getElementById('chat-list');
+            chatList.innerHTML = '';
+
+            if (conversations.length === 0) {
+                return;
+            }
+
+            conversations.forEach((conversation, index) => {
+                const chatItem = document.createElement('div');
+                chatItem.className = `chat-item ${conversation.id === currentConversationId ? 'active' : ''}`;
+                chatItem.dataset.conversationId = conversation.id;
+
+                // 获取对话的第一个问题作为标题
+                const firstQuestion = conversation.messages.find(m => m.role === 'user');
+                const title = firstQuestion ? firstQuestion.content.substring(0, 30) + (firstQuestion.content.length > 30 ? '...' : '') : '新对话';
+
+                // 格式化时间
+                const date = new Date(conversation.createdAt);
+                const timeString = date.toLocaleString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+
+                chatItem.innerHTML = `
+                    <div class="chat-item-content">
+                        <div class="chat-item-title">${title}</div>
+                        <div class="chat-item-time">${timeString}</div>
+                    </div>
+                    <button class="chat-item-delete" title="删除对话">
+                        <i class="fa fa-trash-o"></i>
+                    </button>
+                `;
+
+                // 点击切换对话
+                const contentDiv = chatItem.querySelector('.chat-item-content');
+                contentDiv.addEventListener('click', function() {
+                    switchConversation(conversation.id);
+                });
+
+                // 删除按钮
+                const deleteBtn = chatItem.querySelector('.chat-item-delete');
+                deleteBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    deleteConversation(conversation.id);
+                });
+
+                chatList.appendChild(chatItem);
+            });
+        }
+        
+        // 渲染聊天界面
+        function renderChat() {
+            const chatBody = document.getElementById('chat-body');
+            const emptyChat = document.getElementById('empty-chat');
+            
+            if (!currentConversationId || conversations.length === 0) {
+                emptyChat.style.display = 'flex';
+                chatBody.innerHTML = '';
+                return;
+            }
+            
+            const conversation = getCurrentConversation();
+            
+            if (!conversation) {
+                emptyChat.style.display = 'flex';
+                chatBody.innerHTML = '';
+                return;
+            }
+            
+            emptyChat.style.display = 'none';
+            chatBody.innerHTML = '';
+            
+            // 添加欢迎消息
+            if (conversation.messages.length === 0) {
+                const welcomeMessage = document.createElement('div');
+                welcomeMessage.className = 'message bot-message';
+                welcomeMessage.innerHTML = `
+                    <div class="message-content">
+                        你好！我是大学数据结构课程知识点问答系统。我结合了知识图谱和LLVM语言模型，可以为你提供准确、详细的数据结构知识解答。
+                        <br><br>
+                        <strong>我可以帮助你：</strong>
+                        <ul>
+                            <li>理解数据结构的核心概念</li>
+                            <li>掌握算法的原理和实现</li>
+                            <li>了解概念之间的关系</li>
+                            <li>解答课程相关问题</li>
+                        </ul>
+                    </div>
+                    <div class="message-time">
+                        <i class="fa fa-clock-o"></i> ${getCurrentTime()}
+                    </div>
+                `;
+                chatBody.appendChild(welcomeMessage);
+            } else {
+                // 添加历史消息
+                conversation.messages.forEach(item => {
+                    const message = document.createElement('div');
+                    message.className = `message ${item.role === 'user' ? 'user-message' : 'bot-message'}`;
+
+                    let content = item.content;
+                    if (item.role === 'assistant' && item.kgInfo) {
+                        content += `
+                        <div class="kg-info">
+                            <div class="kg-info-title"><i class="fa fa-sitemap"></i> 知识图谱匹配</div>
+                            ${item.kgInfo.keywords ? `<div class="kg-info-item"><i class="fa fa-tag"></i> 关键词: ${item.kgInfo.keywords.join(', ')}</div>` : ''}
+                            ${item.kgInfo.matchedConcepts ? `<div class="kg-info-item"><i class="fa fa-bookmark"></i> 匹配概念: ${item.kgInfo.matchedConcepts.join(', ')}</div>` : ''}
+                            ${item.kgInfo.source ? `<div class="kg-info-item"><i class="fa fa-database"></i> 回答来源: ${item.kgInfo.source === 'llm' ? 'AI模型生成' : item.kgInfo.source === 'kg' ? '知识图谱' : '系统'}</div>` : ''}
+                        </div>`;
+                    }
+
+                    message.innerHTML = `
+                        <div class="message-content">${content}</div>
+                        <div class="message-time">
+                            <i class="fa fa-clock-o"></i> ${item.time}
+                        </div>
+                    `;
+                    chatBody.appendChild(message);
+                });
+            }
+
+            // 滚动到底部
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+        
+        // 渲染建议
+        function renderSuggestions(suggestions) {
+            // 建议功能暂时移除，因为现在是多对话模式
+        }
+        
+        // 发送问题
+        function sendQuestion() {
+            const questionInput = document.getElementById('question-input');
+            const question = questionInput.value.trim();
+            
+            if (!question) {
+                questionInput.classList.add('border-danger');
+                setTimeout(() => {
+                    questionInput.classList.remove('border-danger');
+                }, 1000);
+                return;
+            }
+            
+            // 如果没有对话，创建一个新的
+            if (conversations.length === 0) {
+                createNewConversation();
+            }
+            
+            // 确保currentConversationId有效
+            if (!currentConversationId) {
+                currentConversationId = conversations[0].id;
+            }
+            
+            questionInput.value = '';
+            const currentTime = getCurrentTime();
+            const chatBody = document.getElementById('chat-body');
+            
+            // 添加用户消息到UI
+            const userMessageEl = document.createElement('div');
+            userMessageEl.className = 'message user-message';
+            userMessageEl.innerHTML = `
+                <div class="message-content">${question}</div>
+                <div class="message-time">
+                    <i class="fa fa-clock-o"></i> ${currentTime}
+                </div>
+            `;
+            chatBody.appendChild(userMessageEl);
+            
+            // 显示加载中
+            const loadingEl = document.createElement('div');
+            loadingEl.className = 'message bot-message';
+            loadingEl.id = 'loading-message';
+            loadingEl.innerHTML = `
+                <div class="message-content">
+                    <div class="d-flex align-items-center">
+                        <span>正在查询知识图谱并生成回答...</span>
+                        <div class="spinner-border spinner-border-sm ms-2" role="status" aria-hidden="true"></div>
+                    </div>
+                </div>
+                <div class="message-time">
+                    <i class="fa fa-clock-o"></i> ${currentTime}
+                </div>
+            `;
+            chatBody.appendChild(loadingEl);
+            chatBody.scrollTop = chatBody.scrollHeight;
+            
+            // 找到当前对话并添加用户消息
+            let currentConv = null;
+            for (let i = 0; i < conversations.length; i++) {
+                if (conversations[i].id === currentConversationId) {
+                    currentConv = conversations[i];
+                    break;
+                }
+            }
+            
+            // 如果找不到有效对话，创建一个新的
+            if (!currentConv) {
+                currentConv = {
+                    id: generateId(),
+                    title: question.substring(0, 30) + (question.length > 30 ? '...' : ''),
+                    messages: [],
+                    createdAt: new Date().toISOString()
+                };
+                conversations.unshift(currentConv);
+                currentConversationId = currentConv.id;
+            }
+            
+            // 添加用户消息到对话
+            currentConv.messages.push({
+                role: 'user',
+                content: question,
+                time: currentTime
+            });
+            
+            // 更新标题
+            if (currentConv.title === '新对话') {
+                currentConv.title = question.substring(0, 30) + (question.length > 30 ? '...' : '');
+            }
+            
+            saveConversations();
+            renderConversationList();
+            
+            // 保存当前对话ID
+            const activeConvId = currentConv.id;
+            
+            // 发送请求
+            axios.post('/api/ask', { question: question })
+                .then(response => {
+                    const data = response.data;
+                    
+                    // 只在当前对话仍然是发送消息的对话时更新UI
+                    if (currentConversationId !== activeConvId) {
+                        return;
+                    }
+                    
+                    const answer = data.answer;
+                    const source = data.source;
+                    const keywords = data.keywords || [];
+                    const matchedConcepts = data.matched_concepts || [];
+                    
+                    // 移除加载消息
+                    const loadingMsg = document.getElementById('loading-message');
+                    if (loadingMsg) loadingMsg.remove();
+                    
+                    // 添加机器人消息到UI
+                    const botEl = document.createElement('div');
+                    botEl.className = 'message bot-message';
+                    botEl.innerHTML = `
+                        <div class="message-content">${answer}</div>
+                        <div class="kg-info">
+                            <div class="kg-info-title"><i class="fa fa-sitemap"></i> 知识图谱匹配</div>
+                            ${keywords.length > 0 ? `<div class="kg-info-item"><i class="fa fa-tag"></i> 关键词: ${keywords.join(', ')}</div>` : ''}
+                            ${matchedConcepts.length > 0 ? `<div class="kg-info-item"><i class="fa fa-bookmark"></i> 匹配概念: ${matchedConcepts.join(', ')}</div>` : ''}
+                            <div class="kg-info-item"><i class="fa fa-database"></i> 回答来源: ${source === 'llm' ? 'AI模型生成' : source === 'kg' ? '知识图谱' : '系统'}</div>
+                        </div>
+                        <div class="message-time">
+                            <i class="fa fa-clock-o"></i> ${currentTime}
+                        </div>
+                    `;
+                    chatBody.appendChild(botEl);
+                    chatBody.scrollTop = chatBody.scrollHeight;
+                    
+                    // 找到对应ID的对话并添加回复
+                    for (let i = 0; i < conversations.length; i++) {
+                        if (conversations[i].id === activeConvId) {
+                            conversations[i].messages.push({
+                                role: 'assistant',
+                                content: answer,
+                                time: currentTime,
+                                kgInfo: {
+                                    keywords: keywords,
+                                    matchedConcepts: matchedConcepts,
+                                    source: source
+                                }
+                            });
+                            break;
+                        }
+                    }
+                    
+                    saveConversations();
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    
+                    // 只在当前对话仍然是发送消息的对话时更新UI
+                    if (currentConversationId !== activeConvId) {
+                        return;
+                    }
+                    
+                    const loadingMsg = document.getElementById('loading-message');
+                    if (loadingMsg) loadingMsg.remove();
+                    
+                    const errorEl = document.createElement('div');
+                    errorEl.className = 'message bot-message';
+                    errorEl.innerHTML = `
+                        <div class="message-content">
+                            <i class="fa fa-exclamation-circle text-danger"></i> 抱歉，发生了错误，请稍后再试。
+                        </div>
+                        <div class="message-time">
+                            <i class="fa fa-clock-o"></i> ${currentTime}
+                        </div>
+                    `;
+                    chatBody.appendChild(errorEl);
+                    chatBody.scrollTop = chatBody.scrollHeight;
+                    
+                    // 添加错误消息到正确的对话
+                    for (let i = 0; i < conversations.length; i++) {
+                        if (conversations[i].id === activeConvId) {
+                            conversations[i].messages.push({
+                                role: 'assistant',
+                                content: '抱歉，发生了错误，请稍后再试。',
+                                time: currentTime,
+                                isError: true
+                            });
+                            break;
+                        }
+                    }
+                    
+                    saveConversations();
+                });
+        }
+        
+        // 事件监听
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载对话
+            loadConversations();
+            
+            // 发送按钮点击事件
+            document.getElementById('send-btn').addEventListener('click', sendQuestion);
+            
+            // 输入框回车事件
+            document.getElementById('question-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendQuestion();
+                }
+            });
+            
+            // 输入框聚焦事件
+            document.getElementById('question-input').addEventListener('focus', function() {
+                this.classList.add('border-primary');
+            });
+            
+            // 输入框失焦事件
+            document.getElementById('question-input').addEventListener('blur', function() {
+                this.classList.remove('border-primary');
+            });
+            
+            // 反馈按钮点击事件
+            document.getElementById('feedback-btn').addEventListener('click', function() {
+                const feedbackModal = new bootstrap.Modal(document.getElementById('feedbackModal'));
+                feedbackModal.show();
+            });
+            
+            // 新对话按钮点击事件
+            document.getElementById('new-chat-btn').addEventListener('click', function() {
+                createNewConversation();
+            });
+            
+            // 提交反馈按钮点击事件
+            document.getElementById('submitFeedbackBtn').addEventListener('click', function() {
+                submitFeedback();
+            });
+        });
+        
+        // 提交反馈
+        function submitFeedback() {
+            const feedbackType = document.getElementById('feedbackType').value;
+            const feedbackContent = document.getElementById('feedbackContent').value;
+            const feedbackImage = document.getElementById('feedbackImage').files[0];
+            const feedbackContact = document.getElementById('feedbackContact').value;
+            
+            if (!feedbackType || !feedbackContent) {
+                alert('请填写反馈类型和反馈内容');
+                return;
+            }
+            
+            // 显示加载状态
+            const submitBtn = document.getElementById('submitFeedbackBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> 提交中...';
+            submitBtn.disabled = true;
+            
+            // 构建FormData
+            const formData = new FormData();
+            formData.append('type', feedbackType);
+            formData.append('content', feedbackContent);
+            if (feedbackImage) {
+                formData.append('image', feedbackImage);
+            }
+            if (feedbackContact) {
+                formData.append('contact', feedbackContact);
+            }
+            
+            // 发送请求
+            axios.post('/api/feedback', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            })
+            .then(response => {
+                if (response.data.success) {
+                    alert('反馈提交成功！感谢您的反馈，我们会尽快处理。');
+                    // 关闭模态框
+                    const feedbackModal = bootstrap.Modal.getInstance(document.getElementById('feedbackModal'));
+                    feedbackModal.hide();
+                    // 重置表单
+                    document.getElementById('feedbackForm').reset();
+                } else {
+                    alert('反馈提交失败，请稍后再试。');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('反馈提交失败，请稍后再试。');
+            })
+            .finally(() => {
+                // 恢复按钮状态
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>

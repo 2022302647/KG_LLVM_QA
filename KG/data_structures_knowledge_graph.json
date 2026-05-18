@@ -1,0 +1,1265 @@
+{
+  "nodes": [
+    {
+      "label": "Book",
+      "properties": {
+        "id": 1,
+        "name": "数据结构——用C语言描述",
+        "author": "严蔚敏",
+        "publisher": "清华大学出版社"
+      }
+    },
+    {
+      "label": "Chapter",
+      "properties": {
+        "id": 2,
+        "name": "第一章 绪论",
+        "order": 1
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 3,
+        "name": "数据结构",
+        "description": "相互之间存在一种或多种特定关系的数据元素的集合"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 4,
+        "name": "数据",
+        "description": "对客观事物的符号表示，在计算机科学中是指所有能输入到计算机中并被计算机程序处理的符号的总称"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 5,
+        "name": "数据元素",
+        "description": "数据的基本单位，在计算机程序中通常作为一个整体进行考虑和处理"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 6,
+        "name": "数据项",
+        "description": "数据元素的最小单位"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 7,
+        "name": "数据对象",
+        "description": "性质相同的数据元素的集合，是数据的一个子集"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 8,
+        "name": "逻辑结构",
+        "description": "数据元素之间的逻辑关系"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 9,
+        "name": "存储结构",
+        "description": "数据结构在计算机中的表示"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 10,
+        "name": "算法",
+        "description": "解决特定问题的步骤的描述"
+      }
+    },
+    {
+      "label": "Chapter",
+      "properties": {
+        "id": 11,
+        "name": "第二章 线性表",
+        "order": 2
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 12,
+        "name": "线性表",
+        "description": "n个数据元素的有限序列"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 13,
+        "name": "顺序存储结构",
+        "description": "用一组地址连续的存储单元依次存储线性表的数据元素"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 14,
+        "name": "链式存储结构",
+        "description": "用一组任意的存储单元存储线性表的数据元素"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 15,
+        "name": "线性表的顺序表示和实现",
+        "description": "使用数组实现线性表的基本操作"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 16,
+        "name": "线性表的链式表示和实现",
+        "description": "使用链表实现线性表的基本操作"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 17,
+        "name": "单链表",
+        "description": "每个节点只包含一个指针域的链表"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 18,
+        "name": "双链表",
+        "description": "每个节点包含两个指针域的链表"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 19,
+        "name": "循环链表",
+        "description": "首尾相连的链表"
+      }
+    },
+    {
+      "label": "Chapter",
+      "properties": {
+        "id": 20,
+        "name": "第三章 栈和队列",
+        "order": 3
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 21,
+        "name": "栈",
+        "description": "限定仅在表尾进行插入和删除操作的线性表"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 22,
+        "name": "队列",
+        "description": "限定仅在表尾进行插入操作，在表头进行删除操作的线性表"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 23,
+        "name": "栈的顺序表示和实现",
+        "description": "使用数组实现栈的基本操作"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 24,
+        "name": "栈的链式表示和实现",
+        "description": "使用链表实现栈的基本操作"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 25,
+        "name": "队列的顺序表示和实现",
+        "description": "使用数组实现队列的基本操作"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 26,
+        "name": "队列的链式表示和实现",
+        "description": "使用链表实现队列的基本操作"
+      }
+    },
+    {
+      "label": "Chapter",
+      "properties": {
+        "id": 27,
+        "name": "第四章 串",
+        "order": 4
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 28,
+        "name": "串",
+        "description": "由零个或多个字符组成的有限序列"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 29,
+        "name": "串的模式匹配算法",
+        "description": "在主串中查找子串的位置"
+      }
+    },
+    {
+      "label": "Chapter",
+      "properties": {
+        "id": 30,
+        "name": "第五章 数组和广义表",
+        "order": 5
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 31,
+        "name": "数组",
+        "description": "按一定顺序排列的具有相同类型的数据元素的集合"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 32,
+        "name": "广义表",
+        "description": "由零个或多个原子或子表组成的有限序列"
+      }
+    },
+    {
+      "label": "Chapter",
+      "properties": {
+        "id": 33,
+        "name": "第六章 树和二叉树",
+        "order": 6
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 34,
+        "name": "树",
+        "description": "n个节点的有限集合，n=0时称为空树"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 35,
+        "name": "二叉树",
+        "description": "每个节点最多有两个子树的树结构"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 36,
+        "name": "二叉树的遍历",
+        "description": "按照一定的顺序访问二叉树的所有节点"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 37,
+        "name": "二叉树的存储结构",
+        "description": "二叉树的顺序存储和链式存储"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 38,
+        "name": "线索二叉树",
+        "description": "利用二叉树的空指针域存储遍历信息的二叉树"
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 39,
+        "name": "树和森林",
+        "description": "由多个树组成的集合"
+      }
+    },
+    {
+      "label": "Chapter",
+      "properties": {
+        "id": 40,
+        "name": "第七章 图",
+        "order": 7
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 41,
+        "name": "图",
+        "description": "由顶点集合和边集合组成的数据结构"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 42,
+        "name": "图的遍历",
+        "description": "按照一定的顺序访问图的所有顶点"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 43,
+        "name": "最小生成树",
+        "description": "在连通图中找到一棵生成树，使得所有边的权值之和最小"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 44,
+        "name": "最短路径",
+        "description": "在带权图中找到从一个顶点到另一个顶点的路径，使得路径上的权值之和最小"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 45,
+        "name": "拓扑排序",
+        "description": "对有向无环图的顶点进行排序，使得对于每条有向边(u,v)，u在排序中都出现在v之前"
+      }
+    },
+    {
+      "label": "Chapter",
+      "properties": {
+        "id": 46,
+        "name": "第八章 动态存储管理",
+        "order": 8
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 47,
+        "name": "动态存储管理",
+        "description": "在程序运行过程中动态地分配和释放存储空间"
+      }
+    },
+    {
+      "label": "Chapter",
+      "properties": {
+        "id": 48,
+        "name": "第九章 查找",
+        "order": 9
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 49,
+        "name": "查找",
+        "description": "在数据结构中寻找满足特定条件的元素"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 50,
+        "name": "顺序查找",
+        "description": "从线性表的一端开始，逐个检查每个元素"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 51,
+        "name": "折半查找",
+        "description": "在有序表中通过不断将查找区间折半来查找元素"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 52,
+        "name": "二叉排序树",
+        "description": "一种特殊的二叉树，左子树的所有节点值小于根节点值，右子树的所有节点值大于根节点值"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 53,
+        "name": "平衡二叉树",
+        "description": "左右子树高度差不超过1的二叉排序树"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 54,
+        "name": "哈希表",
+        "description": "通过哈希函数将关键字映射到表中的位置来进行查找"
+      }
+    },
+    {
+      "label": "Chapter",
+      "properties": {
+        "id": 55,
+        "name": "第十章 内部排序",
+        "order": 10
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 56,
+        "name": "排序",
+        "description": "将一组数据按照一定的顺序排列"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 57,
+        "name": "插入排序",
+        "description": "将待排序的元素插入到已排序的序列中"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 58,
+        "name": "交换排序",
+        "description": "通过交换元素的位置来进行排序"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 59,
+        "name": "选择排序",
+        "description": "每次选择最小的元素放到已排序序列的末尾"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 60,
+        "name": "归并排序",
+        "description": "将两个或多个有序序列合并成一个有序序列"
+      }
+    },
+    {
+      "label": "Algorithm",
+      "properties": {
+        "id": 61,
+        "name": "基数排序",
+        "description": "按照低位先排序，然后收集；再按照高位排序，然后再收集"
+      }
+    },
+    {
+      "label": "Chapter",
+      "properties": {
+        "id": 62,
+        "name": "第十一章 外部排序",
+        "order": 11
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 63,
+        "name": "外部排序",
+        "description": "处理数据量很大，不能一次全部装入内存的排序"
+      }
+    },
+    {
+      "label": "Chapter",
+      "properties": {
+        "id": 64,
+        "name": "第十二章 文件",
+        "order": 12
+      }
+    },
+    {
+      "label": "Concept",
+      "properties": {
+        "id": 65,
+        "name": "文件",
+        "description": "存储在外部存储介质上的一组相关数据的集合"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "start_label": "Book",
+      "start_property": "id",
+      "start_value": 1,
+      "rel_type": "CONTAINS",
+      "end_label": "Chapter",
+      "end_property": "id",
+      "end_value": 2
+    },
+    {
+      "start_label": "Book",
+      "start_property": "id",
+      "start_value": 1,
+      "rel_type": "CONTAINS",
+      "end_label": "Chapter",
+      "end_property": "id",
+      "end_value": 11
+    },
+    {
+      "start_label": "Book",
+      "start_property": "id",
+      "start_value": 1,
+      "rel_type": "CONTAINS",
+      "end_label": "Chapter",
+      "end_property": "id",
+      "end_value": 20
+    },
+    {
+      "start_label": "Book",
+      "start_property": "id",
+      "start_value": 1,
+      "rel_type": "CONTAINS",
+      "end_label": "Chapter",
+      "end_property": "id",
+      "end_value": 27
+    },
+    {
+      "start_label": "Book",
+      "start_property": "id",
+      "start_value": 1,
+      "rel_type": "CONTAINS",
+      "end_label": "Chapter",
+      "end_property": "id",
+      "end_value": 30
+    },
+    {
+      "start_label": "Book",
+      "start_property": "id",
+      "start_value": 1,
+      "rel_type": "CONTAINS",
+      "end_label": "Chapter",
+      "end_property": "id",
+      "end_value": 33
+    },
+    {
+      "start_label": "Book",
+      "start_property": "id",
+      "start_value": 1,
+      "rel_type": "CONTAINS",
+      "end_label": "Chapter",
+      "end_property": "id",
+      "end_value": 40
+    },
+    {
+      "start_label": "Book",
+      "start_property": "id",
+      "start_value": 1,
+      "rel_type": "CONTAINS",
+      "end_label": "Chapter",
+      "end_property": "id",
+      "end_value": 46
+    },
+    {
+      "start_label": "Book",
+      "start_property": "id",
+      "start_value": 1,
+      "rel_type": "CONTAINS",
+      "end_label": "Chapter",
+      "end_property": "id",
+      "end_value": 48
+    },
+    {
+      "start_label": "Book",
+      "start_property": "id",
+      "start_value": 1,
+      "rel_type": "CONTAINS",
+      "end_label": "Chapter",
+      "end_property": "id",
+      "end_value": 55
+    },
+    {
+      "start_label": "Book",
+      "start_property": "id",
+      "start_value": 1,
+      "rel_type": "CONTAINS",
+      "end_label": "Chapter",
+      "end_property": "id",
+      "end_value": 62
+    },
+    {
+      "start_label": "Book",
+      "start_property": "id",
+      "start_value": 1,
+      "rel_type": "CONTAINS",
+      "end_label": "Chapter",
+      "end_property": "id",
+      "end_value": 64
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 2,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 3
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 2,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 4
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 2,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 5
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 2,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 6
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 2,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 7
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 2,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 8
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 2,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 9
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 2,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 10
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 11,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 12
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 11,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 13
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 11,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 14
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 11,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 17
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 11,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 18
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 11,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 19
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 11,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 15
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 11,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 16
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 20,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 21
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 20,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 22
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 20,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 23
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 20,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 24
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 20,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 25
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 20,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 26
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 27,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 28
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 27,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 29
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 30,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 31
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 30,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 32
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 33,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 34
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 33,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 35
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 33,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 38
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 33,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 39
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 33,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 36
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 33,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 37
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 40,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 41
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 40,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 42
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 40,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 43
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 40,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 44
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 40,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 45
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 46,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 47
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 48,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 49
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 48,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 50
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 48,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 51
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 48,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 52
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 48,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 53
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 48,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 54
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 55,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 56
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 55,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 57
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 55,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 58
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 55,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 59
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 55,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 60
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 55,
+      "rel_type": "PRESENTS",
+      "end_label": "Algorithm",
+      "end_property": "id",
+      "end_value": 61
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 62,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 63
+    },
+    {
+      "start_label": "Chapter",
+      "start_property": "id",
+      "start_value": 64,
+      "rel_type": "INTRODUCES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 65
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 3,
+      "rel_type": "HAS_PART",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 4
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 4,
+      "rel_type": "COMPOSED_OF",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 5
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 5,
+      "rel_type": "CONTAINS",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 6
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 4,
+      "rel_type": "INCLUDES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 7
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 3,
+      "rel_type": "HAS",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 8
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 3,
+      "rel_type": "IMPLEMENTED_BY",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 9
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 12,
+      "rel_type": "CAN_BE",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 13
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 12,
+      "rel_type": "CAN_BE",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 14
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 14,
+      "rel_type": "INCLUDES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 17
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 14,
+      "rel_type": "INCLUDES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 18
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 14,
+      "rel_type": "INCLUDES",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 19
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 21,
+      "rel_type": "CAN_BE",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 13
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 21,
+      "rel_type": "CAN_BE",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 14
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 22,
+      "rel_type": "CAN_BE",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 13
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 22,
+      "rel_type": "CAN_BE",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 14
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 34,
+      "rel_type": "SPECIALIZED_BY",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 35
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 35,
+      "rel_type": "CAN_BE",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 38
+    },
+    {
+      "start_label": "Concept",
+      "start_property": "id",
+      "start_value": 34,
+      "rel_type": "PART_OF",
+      "end_label": "Concept",
+      "end_property": "id",
+      "end_value": 39
+    }
+  ]
+}

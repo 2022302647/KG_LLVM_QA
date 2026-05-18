@@ -1,0 +1,27 @@
+{
+    "models": {
+        "LLVM-API-7B": {
+            "api_key": "your-api-key"
+        },
+        "LLVM-API-13B": {
+            "api_key": "your-api-key"
+        },
+        "Doubao": {
+            "api_key": "your-doubao-api-key"
+        },
+        "DeepSeek": {
+            "api_key": "your-deepseek-api-key"
+        },
+        "Wenxin": {
+            "api_key": "your-wenxin-api-key"
+        }
+    },
+    "local_models": {
+        "LLVM-7B": {
+            "path": "./models/llvm-7b"
+        },
+        "LLVM-13B": {
+            "path": "./models/llvm-13b"
+        }
+    }
+}
